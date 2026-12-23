@@ -5,7 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "endstone-endthread-harness"
 version = "0.1.0"
-dependencies = ["endstone", "pytest"]
+dependencies = [
+    "bedrock-protocol",
+    "endstone",
+    "nethernet-python @ git+https://github.com/EndstoneMC/nethernet-python",
+    "pytest",
+]
 
 [project.entry-points."endstone"]
 endthread-harness = "endthread_harness:Harness"

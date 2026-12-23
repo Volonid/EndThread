@@ -24,3 +24,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org), and actually ex
 - **First paragraph:** what changed and how.
 - **Then:** what you measured, even if it's bad or just noise.
 - **Last:** why it was needed, or what it fixes.
+
+## Credits
+
+The fake players in `harness/players.py` are based on the test bot in [Endstone](https://github.com/EndstoneMC/endstone) (`tests/suite`, Apache License 2.0)

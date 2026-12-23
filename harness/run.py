@@ -5,8 +5,10 @@ python run.py stress --server bds --plugin endthread.so --on "..."
 """
 
 import argparse
+import contextlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -24,6 +26,7 @@ allow-cheats=true
 difficulty=easy
 enable-lan-visibility=false
 server-port=19199
+max-players=1000
 """
 
 
@@ -44,10 +47,13 @@ def judge(speedup, margin, check, check_margin, max_slowdown):
 def play(args, folder):
     shutil.copytree(args.server, folder, dirs_exist_ok=True, ignore=shutil.ignore_patterns("worlds", "plugins", "logs"))
     (folder / "server.properties").write_text(PROPERTIES)
+    config = folder / "endstone.toml"
+    config.write_text(re.sub("connection-throttle = .*", "connection-throttle = 0", config.read_text()))
     (folder / "plugins").mkdir()
     for plugin in args.plugin:
         shutil.copy(plugin, folder / "plugins")
-    job = {name: getattr(args, name) for name in ("mode", "on", "off", "mobs", "rounds", "seconds", "seed")}
+    job = {name: getattr(args, name) for name in ("mode", "on", "off", "mobs", "players", "rounds", "seconds", "seed")}
+    job["play"] = [sys.executable, str(Path(__file__).with_name("players.py"))]
     job["setup"] = args.setup.read_text().splitlines() if args.setup else []
     with open(folder / "server.log", "w") as output:
         server = subprocess.Popen(
@@ -61,6 +67,7 @@ def play(args, folder):
             crashed = server.wait(120 + 3 * args.seconds + 2 * args.rounds) != 0
         except subprocess.TimeoutExpired:
             crashed = True
+        with contextlib.suppress(ProcessLookupError):
             os.killpg(server.pid, signal.SIGKILL)
     result = folder / "result.json"
     return None if crashed or not result.exists() else json.loads(result.read_text())
@@ -92,7 +99,8 @@ def main():
     parser.add_argument("--plugin", action="append", default=[], help="plugin file to test")
     parser.add_argument("--on", default="", help="command that turns the patch on")
     parser.add_argument("--off", default="", help="command that turns the patch off")
-    parser.add_argument("--mobs", type=int, default=1200)
+    parser.add_argument("--mobs", type=int, default=200)
+    parser.add_argument("--players", type=int, default=100, help="fake players walking around")
     parser.add_argument("--setup", type=Path, help="file with extra server commands to run first, one per line")
     parser.add_argument("--rounds", type=int, default=200, help="speed: times each mode is measured")
     parser.add_argument("--seconds", type=int, default=60, help="stress: how long it runs")
