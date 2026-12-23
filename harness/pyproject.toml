@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "endstone-endthread-harness"
+version = "0.1.0"
+dependencies = ["endstone", "pytest"]
+
+[project.entry-points."endstone"]
+endthread-harness = "endthread_harness:Harness"
+
+[tool.setuptools]
+py-modules = ["endthread_harness"]
