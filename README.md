@@ -1,0 +1,26 @@
+# EndThread
+
+An experimental, unstable, pretentious C++ performance plugin that patches the BDS binary for speed and out of scope changes for Endstone
+
+> **Warning:** This possibly definitively WILL crash your server at some point.
+
+## Performance
+
+N/A
+
+## Patches
+
+N/A
+
+## Supported Versions
+
+N/A
+
+## Commit Conventions
+
+Use [Conventional Commits](https://www.conventionalcommits.org), and actually explain what your code does.
+
+- **Title:** `type(scope): what it does`. Only add `!` before the colon if it breaks something.
+- **First paragraph:** what changed and how.
+- **Then:** what you measured, even if it's bad or just noise.
+- **Last:** why it was needed, or what it fixes.
