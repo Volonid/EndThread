@@ -1,8 +1,12 @@
+#include "crossing.h"
+
 #include <endstone/endstone.hpp>
 
 #include <link.h>
 #include <sys/mman.h>
 
+#include <fstream>
+#include <optional>
 #include <shared_mutex>
 #include <system_error>
 
@@ -56,6 +60,9 @@ class EndThread : public endstone::Plugin {
 public:
     void onEnable() override
     {
+        if (std::ifstream land(getDataFolder() / "land.txt"); land) {
+            startCrossing(land);
+        }
         if (build_village) {
             return;
         }
@@ -73,6 +80,44 @@ public:
         build_village = build;
         swapEntry(build_entry, buildVillage);
     }
+
+private:
+    void startCrossing(std::istream &land)
+    {
+        crossing_.emplace(*getServer().getLevel()->getDimension("Overworld"), land);
+        registerEvent<endstone::BlockBreakEvent>([this](auto &event) { protect(event, &event.getBlock()); });
+        registerEvent<endstone::BlockPlaceEvent>([this](auto &event) { protect(event, &event.getBlock()); });
+        registerEvent<endstone::PlayerInteractEvent>([this](auto &event) { protect(event, event.getBlock()); });
+        registerEvent<endstone::PlayerQuitEvent>(
+            [this](auto &event) { crossing_->forget(event.getPlayer().getUniqueId()); });
+        getServer().getScheduler().runTaskTimer(*this, [this] { tick(); }, 1, 1);
+    }
+
+    void protect(endstone::ICancellable &event, const endstone::Block *block) const
+    {
+        if (block && crossing_->owner(block->getDimension(), block->getX())) {
+            event.setCancelled(true);
+        }
+    }
+
+    void tick()
+    {
+        crossing_->tick();
+        for (auto *player : getServer().getOnlinePlayers()) {
+            auto step = crossing_->step(player->getUniqueId(), player->getLocation(), player->isDead());
+            if (step.server) {
+                player->transfer(step.server->host, step.server->port);
+            }
+            if (step.place) {
+                player->teleport(*step.place);
+            }
+            if (step.offline) {
+                player->sendTip("This part of the world is offline");
+            }
+        }
+    }
+
+    std::optional<Crossing> crossing_;
 };
 
 ENDSTONE_PLUGIN("endthread", "0.1.0", EndThread) {}
