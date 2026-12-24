@@ -18,3 +18,7 @@ enable_testing()
 add_executable(test_endthread src/test_endthread.cpp)
 target_link_libraries(test_endthread PRIVATE endstone::endstone)
 add_test(NAME endthread COMMAND test_endthread)
+
+add_executable(test_crossing src/test_crossing.cpp)
+target_link_libraries(test_crossing PRIVATE endstone::endstone)
+add_test(NAME crossing COMMAND test_crossing)
