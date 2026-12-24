@@ -1,6 +1,6 @@
 # EndThread
 
-An experimental, unstable, pretentious C++ performance plugin that patches the BDS binary for speed and out of scope changes for Endstone
+An experimental C++ Endstone plugin that runs one world on multiple servers and makes changes that are out of scope for Endstone itself.
 
 > **Warning:** This possibly definitively WILL crash your server at some point.
 
