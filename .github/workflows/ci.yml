@@ -20,3 +20,5 @@ jobs:
           python-version: "3.13"
       - run: pip install ruff==0.17.8 ./harness
       - run: python check.py
+      - run: sudo apt-get update && sudo apt-get install -y libc++-dev libc++abi-dev
+      - run: CC=clang CXX=clang++ cmake -B build && cmake --build build && ctest --test-dir build --output-on-failure
