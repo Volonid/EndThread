@@ -10,7 +10,9 @@ N/A
 
 ## Patches
 
-N/A
+Format: (Thread) Change: Binaries
+
+- (Main) Village Lock: `0xf909228`, `0xfd2c338`
 
 ## Supported Versions
 
