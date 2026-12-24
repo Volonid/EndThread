@@ -4,6 +4,7 @@
 #include <sys/mman.h>
 
 #include <shared_mutex>
+#include <system_error>
 
 using Build = void *(*)(void *, char *, void *, void *, void *, void *, void *);
 using Load = bool (*)(void *, char *);
@@ -44,7 +45,9 @@ template <typename Function>
 void swapEntry(Function *entry, Function function)
 {
     auto *page = reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(entry) & -4096);
-    mprotect(page, 4096, PROT_READ | PROT_WRITE);
+    if (mprotect(page, 4096, PROT_READ | PROT_WRITE)) {
+        throw std::system_error(errno, std::generic_category(), "mprotect");
+    }
     *entry = function;
     mprotect(page, 4096, PROT_READ);
 }
@@ -65,9 +68,9 @@ public:
             getLogger().error("Requires Minecraft 1.26.71.1");
             return;
         }
-        build_village = build;
         load_piece = load;
         swapEntry(load_entry, loadPiece);
+        build_village = build;
         swapEntry(build_entry, buildVillage);
     }
 };
